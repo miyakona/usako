@@ -39,10 +39,10 @@ Apps Script time-driven triggers call top-level functions in `tasks/`:
 
 Some jobs clear, archive, or mark Spreadsheet rows after processing. Changes to these side effects need focused tests and careful review. Do not test by invoking a live trigger from CI.
 
-## Separate Cloudflare branch
+## Separate Claude MCP service
 
-`feature/cloudflare-mcp` keeps the existing Worker/D1 experiment for future MCP work. It is not part of production request handling. The planned MCP boundary should be a separate adapter over the preserved application/data model; the current code has not yet implemented MCP protocol or Google Sheets access.
+The planned remote MCP service serves the Claude smartphone app and remains separate from production LINE handling. It uses one MCP endpoint for the initial housework tools, the existing Google Spreadsheet as the datastore, and a dedicated GAS adapter rather than direct Worker-to-Sheet access. It does not use the old Worker/D1 experiment as an implementation base. See [ADR-0001](decisions/ADR-0001-housework-mcp-boundary.md) for the architecture, assumptions, and verification requirements.
 
 ## Current test boundary
 
-`npm run ci` parses the manifest, checks GAS JavaScript syntax, and runs local regression tests for calendar boundaries and the `NoticePaymentDay` message. Tests use Node's VM with stubbed GAS globals. They do not connect to GAS, Google Sheets, LINE, or the Cloudflare account.
+`npm run ci` parses the manifest, checks GAS JavaScript syntax, and runs local regression tests for calendar boundaries and the `NoticePaymentDay` message. Tests use Node's VM with stubbed GAS globals. They do not connect to GAS, Google Sheets, LINE, Cloudflare, or the Claude smartphone app. Local results must not be reported as live client or spreadsheet verification.
