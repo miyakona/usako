@@ -17,6 +17,34 @@ const handleMcp = createMcpHandler(createServer, {
   responseMode: "json",
 });
 
+async function readBoundedBody(request) {
+  if (!request.body) return new Uint8Array();
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    totalBytes += value.byteLength;
+    if (totalBytes > MAX_REQUEST_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
+
 function emptyExecutionContext() {
   return {
     waitUntil() {},
@@ -49,11 +77,11 @@ export default {
       return new Response("Request Too Large", { status: 413 });
     }
 
-    const body = await request.clone().arrayBuffer();
-    if (body.byteLength > MAX_REQUEST_BYTES) {
+    const body = await readBoundedBody(request);
+    if (body === null) {
       return new Response("Request Too Large", { status: 413 });
     }
 
-    return handleMcp(request, env, ctx);
+    return handleMcp(new Request(request, { body }), env, ctx);
   },
 };
