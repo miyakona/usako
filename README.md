@@ -1,83 +1,35 @@
-# Usako
+# Usako GAS
 
-LINE Messaging APIを利用したボットアプリケーション
+LINE Bot and scheduled jobs running on Google Apps Script. The bot uses the existing LINE Messaging API integration and Google Spreadsheet; this repository does not provision a replacement database or service.
 
-## 環境設定
+## Source layout
 
-このアプリケーションを実行するには、以下の環境変数を設定する必要があります：
+- `main.js`, `classes/`, and `tasks/` are the Apps Script source.
+- `appsscript.json` is the Apps Script manifest.
+- `20270101/` is a local reference copy of the deployed project. It is intentionally excluded from Git and CI uploads. The current root source contains later fixes that are not in that snapshot.
 
-```bash
-# .env または .dev.vars ファイルを作成し、以下の変数を設定
-DATABASE_ID=your_cloudflare_d1_database_id
+## Local checks
+
+Requires Node.js 22 or later. These checks run locally and do not connect to Apps Script or LINE:
+
+```sh
+npm test
 ```
 
-開発用に `wrangler.dev.jsonc` ファイルを作成することもできます：
+## CI and Apps Script upload
 
-```bash
-# wrangler.example.jsonc をコピーして wrangler.dev.jsonc を作成
-cp wrangler.example.jsonc wrangler.dev.jsonc
-# エディタで開いて実際の値を設定
-```
+GitHub Actions checks JavaScript syntax, manifest JSON, and the GAS date-boundary regression tests on pull requests and pushes to `main`. Upload is a separate, manual `workflow_dispatch` action and only runs from `main` after the validation job passes.
 
-本番環境では、Cloudflare Dashboard または Wrangler CLI でシークレットを設定します：
+Configure these GitHub Actions repository secrets before using the upload action:
 
-```bash
-# Cloudflare Workers のシークレットを設定
-npx wrangler secret put DATABASE_ID
-```
+- `CLASP_SCRIPT_ID`: Script ID of the existing GAS project.
+- `CLASP_DEPLOYMENT_ID`: Deployment ID of the existing LINE webhook web app. This lets clasp update that deployment while keeping its URL.
+- `CLASPRC_JSON`: contents of the authorized clasp `.clasprc.json` for an account that can edit that project. Treat it as a credential and rotate it if exposed.
 
-## デプロイ方法
+The workflow stages only `appsscript.json`, `main.js`, `classes/`, and `tasks/` for `clasp push`, then updates the existing web app deployment with a new version. It does not pull from GAS, create a new deployment, or change the LINE webhook URL. Review the source and confirm the workflow's `confirm_upload` input before running it.
 
-以下のコマンドでデプロイします：
+Enable the Apps Script API for the Google account used by clasp. The workflow uploads script source to the existing project; it does not create or modify time-driven triggers, Script Properties, spreadsheets, or deployments.
 
-```bash
-npm run deploy
-```
+## Cloudflare / MCP work
 
-このコマンドは以下の2つのステップを実行します：
-1. `wrangler deploy` - アプリケーションコードをCloudflare Workersにデプロイ
-2. `wrangler d1 migrations apply usako-messages --remote` - D1データベースにマイグレーションを適用
-
-## データベースマイグレーション
-
-このアプリケーションはCloudflare D1データベースを使用しています。マイグレーションファイルは `migrations/` ディレクトリに保存されています。
-
-マイグレーションを手動で適用する場合は以下のコマンドを実行します：
-
-```bash
-# リモート（本番）環境へのマイグレーション適用
-npx wrangler d1 migrations apply usako-messages --remote
-
-# ローカル開発環境へのマイグレーション適用
-npx wrangler d1 migrations apply usako-messages
-```
-
-## テスト実行方法
-
-すべてのテストを実行：
-
-```bash
-npm run test:all
-```
-
-単体テストのみ実行：
-
-```bash
-npm run test:unit
-```
-
-E2Eテストのみ実行：
-
-```bash
-npm run e2e
-```
-
-テスト結果はコンソールに表示されます。
-
-```bash
-# 依存パッケージのインストール
-npm install
-
-# Playwrightのブラウザをインストール
-npx playwright install
-```
+Cloudflare Worker and D1 code is kept on the `feature/cloudflare-mcp` branch for future MCP work. The `main` branch is for the GAS application.

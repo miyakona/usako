@@ -1,9 +1,8 @@
 .clasp.json
-test-results/
-.playwright/
 node_modules/
-.wrangler/
 .env
 .env.local
-.dev.vars
-wrangler.dev.jsonc
+.clasp.json
+.clasprc.json
+.gas-deploy/
+/20270101/

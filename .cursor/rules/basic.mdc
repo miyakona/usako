@@ -6,12 +6,13 @@ alwaysApply: true
 これは開発中常に守ってほしいルールです。
 
 # 前提
-- LINE の webhook URL は https://usako.miyakona38572.workers.dev/ を指定しています
-- [main.js](mdc:main.js), `classes/*`, `tasks/*` は GAS で動作する想定のファイルです。 cloudflare worker や cloudflare D1 とは関係ありません。
-- このプロジェクトは github 上の public なリポジトリで管理されます
+- 本番アプリケーションは Google Apps Script (GAS) です。
+- `main.js`, `classes/*`, `tasks/*`, `appsscript.json` がGASソースです。
+- `20270101/` は手元の保管コピーです。rootのコードには後から適用された修正があるため、保管コピーでrootを上書きしないでください。
+- Cloudflare Worker / D1 の作業は `feature/cloudflare-mcp` ブランチで行います。
+- このプロジェクトは GitHub 上の public なリポジトリで管理されます。
 
 # 守ってほしいこと
-- ソースコードを変更した際、必ず `npm run test:all` 全てのテストが pass するのを確認すること
+- ソースコードを変更した際、`npm run ci` が pass することを確認してください。
 - LINE Messaging API を利用する箇所では、リファレンス（https://developers.line.biz/ja/reference/messaging-api/）に準拠した実装を行うこと
-- [main.js](mdc:main.js) と classes/* と tasks/* は変更しないこと。これらのテストも不要です
 - 機密情報はハードコーディングしないでください
