@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
+const SUPPORTED_PROTOCOL_VERSIONS = new Set(["2025-11-25", "2026-07-28"]);
 
 function createServer() {
   return new McpServer({
@@ -36,6 +37,11 @@ export default {
         status: 405,
         headers: { Allow: "POST" },
       });
+    }
+
+    const protocolVersion = request.headers.get("MCP-Protocol-Version");
+    if (protocolVersion && !SUPPORTED_PROTOCOL_VERSIONS.has(protocolVersion)) {
+      return new Response("Unsupported MCP protocol version", { status: 400 });
     }
 
     const declaredLength = Number(request.headers.get("content-length"));
