@@ -16,6 +16,7 @@
 - Before the owner merges, all agreed end-to-end checks must be complete. If a check needs the owner's phone, account, or live GAS/LINE access, provide exact steps and wait for the owner to run it; help diagnose any result before merge.
 - Make changes in small, reviewable commits. Continue independent implementation and documentation work without pausing for routine design choices; ask only when behavior or an external side effect cannot be inferred safely.
 - Keep domain logic testable without SpreadsheetApp, UrlFetchApp, or a live GAS project. CI must not access LINE or Google services.
+- Follow the [LINE Messaging API reference](https://developers.line.biz/ja/reference/messaging-api/) when changing LINE API calls.
 - Run `npm run ci` before committing. Update docs when behavior, data layout, configuration, or release steps change.
 - Use Node.js 26 in CI. Node 26 is the workflow/test runtime; GAS itself runs on the V8 runtime declared in `appsscript.json`.
 - Do not add paid services as a prerequisite. Keep Google Sheets as the existing application datastore.
