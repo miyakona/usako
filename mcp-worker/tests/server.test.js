@@ -206,7 +206,12 @@ describe("MCP Worker route", () => {
     );
 
     expect(response.status).toBe(400);
-    expect(await response.text()).toBe("Unsupported MCP protocol version");
+    const payload = await response.json();
+    expect(payload.error.code).toBe(-32022);
+    expect(payload.error.data).toEqual({
+      supported: ["2025-11-25", "2026-07-28"],
+      requested: "2099-01-01",
+    });
   });
 
   it("bounds streamed request bodies without relying on Content-Length", async () => {
