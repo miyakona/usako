@@ -26,10 +26,10 @@
 
 | Tool | 入力の最小スキーマ | 出力 | 境界 |
 |---|---|---|---|
-| `record_housework_report` | `performed_by: person1 | person2`、`housework: string`、`performed_on: YYYY-MM-DD`、`request_id: UUID` | 指定された家事報告を既存の月次シート形式へ1件追記。報告者は明示指定し、家事項目は参照表の許可値で検証する |
-| `list_housework_reports` | `from`、`to`、任意の `performed_by`、最大100件 | 報告者キー、家事項目、実施日 | 確認用の限定読み取り。支払額、個人ID、他タブ、全件無制限取得は返さない |
+| `record_housework_report` | `performed_by: person1 | person2`、`housework: string`（許可表に一致）、`performed_on: YYYY-MM-DD`、`request_id: UUID` | `{status, request_id, performed_on}`。1件だけ既存の月次シート形式へ追記。報告者は明示指定する |
+| `list_housework_reports` | `from/to: YYYY-MM-DD`、任意の `performed_by`。期間は最大1か月 | `{items: [{performed_by, housework, performed_on}], truncated}`、最大100件 | 確認用の限定読み取り。支払額、個人ID、他タブ、全件無制限取得は返さない |
 
-- `request_id` は意図的な1回の報告に対する冪等性キーとする。同一ID/同一入力の再送は二重追記せず、同一ID/異なる入力は拒否する。保存方法と失敗後の照合をローカルテストで確認する。
+- `request_id` は意図的な1回の報告に対する安定した冪等性キーとし、Worker→GASの通信nonceとは分ける。同一ID/同一入力の再送は二重追記せず、同一ID/異なる入力は拒否する。保存方法と失敗後の照合をローカルテストで確認する。
 - MCP認証済みユーザーと、報告対象者は別の情報である。モデルに報告者を推測させず、必ず引数で選ばせる。
 - 既存行の編集・削除は初期範囲外。新規追記が安定した後、誤記訂正など必要性を確認して個別Issueにする。
 - ClaudeのUIが書き込み前に確認を出す場合でも、それをサーバー側の認可・入力検証の代わりにしない。
@@ -37,7 +37,7 @@
 ### 認証と秘密情報
 
 1. ClaudeクライアントからMCP Workerへの認証はMCP HTTP authorization仕様に沿ったOAuth 2.1とする。Cloudflare Workers OAuth ProviderとGoogleログインを候補とし、実装Issueで対象のClaudeクライアントによる接続とtoken audience/scope検証を行う。
-2. WorkerからGASアダプターへはHTTPSの署名付きリクエストを使う。署名には時刻と一意のnonce/request IDを含め、期限検証と再送拒否を実装する。共有鍵はWorker SecretとアダプターのScript Propertiesへ登録し、URL queryへ入れない。
+2. WorkerからGASアダプターへはHTTPSの署名付きリクエストを使う。署名には時刻と試行ごとに異なるnonceを含め、期限検証とnonce再利用拒否を実装する。安定したrequest_idは冪等性照合に別途使う。共有鍵はWorker SecretとアダプターのScript Propertiesへ登録し、URL queryへ入れない。
 3. 未認証、期限切れ、不正署名、範囲外引数はデータ処理前に拒否する。認証されない場合はMCP tool一覧・呼び出しを許可しない。
 4. Workerは個人名、LINE user ID、メッセージ本文、家事報告内容、token、署名をログへ出さない。運用ログはtool名、成否、status、相関IDに限る。GASアダプターも同じ方針とする。
 5. Google Sheets APIの資格情報をWorkerへ持たせない。専用GASアダプターは実装上の操作を絞るが、GAS実行アカウント自体の権限を完全なタブ単位IAM境界とみなさない。コードレビュー、専用プロジェクト、Script Properties、最小のアカウント権限を使う。
