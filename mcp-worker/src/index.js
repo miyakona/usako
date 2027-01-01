@@ -86,7 +86,23 @@ export default {
 
     const protocolVersion = request.headers.get("MCP-Protocol-Version");
     if (protocolVersion && !SUPPORTED_PROTOCOL_VERSIONS.has(protocolVersion)) {
-      return new Response("Unsupported MCP protocol version", { status: 400 });
+      return new Response(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          error: {
+            code: -32022,
+            message: "Unsupported protocol version",
+            data: {
+              supported: [...SUPPORTED_PROTOCOL_VERSIONS],
+              requested: protocolVersion,
+            },
+          },
+        }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
     const declaredLength = Number(request.headers.get("content-length"));
