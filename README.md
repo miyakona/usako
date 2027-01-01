@@ -10,7 +10,7 @@ LINE Bot and scheduled jobs running on Google Apps Script. The bot uses the exis
 
 ## Local checks
 
-Requires Node.js 22 or later. These checks run locally and do not connect to Apps Script or LINE:
+Requires Node.js 26 or later. These checks run locally and do not connect to Apps Script or LINE:
 
 ```sh
 npm test
