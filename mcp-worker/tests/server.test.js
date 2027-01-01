@@ -67,10 +67,24 @@ describe("MCP Worker route", () => {
 
   it("accepts an exact configured Origin", async () => {
     const response = await worker.fetch(
-      request("/mcp", "POST", { jsonrpc: "2.0", id: 1, method: "ping" }, {
+      request("/mcp", "POST", {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "server/discover",
+        params: {
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {
+              name: "local-test-client",
+              version: "1.0.0",
+            },
+          },
+        },
+      }, {
         origin: "https://claude-client.example.test",
         "MCP-Protocol-Version": "2026-07-28",
-        "Mcp-Method": "ping",
+        "Mcp-Method": "server/discover",
       }),
       { MCP_ALLOWED_ORIGINS: "https://claude-client.example.test" },
       executionContext,
@@ -125,18 +139,7 @@ describe("MCP Worker route", () => {
       payload.result._meta["io.modelcontextprotocol/serverInfo"].name,
     ).toBe("usako-housework-mcp");
     expect(payload.result.supportedVersions).toContain("2026-07-28");
-  });
-
-  it("returns an empty tool list before tools and authorization are implemented", async () => {
-    const response = await sendMcp({
-      jsonrpc: "2.0",
-      id: 6,
-      method: "tools/list",
-      params: {},
-    });
-
-    expect(response.status).toBe(200);
-    expect((await readRpcResponse(response)).result.tools).toEqual([]);
+    expect(payload.result.capabilities).not.toHaveProperty("tools");
   });
 
   it("supports legacy initialize and ping", async () => {
