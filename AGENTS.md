@@ -31,6 +31,8 @@
 
 ## Cloudflare / MCP direction
 
-- The Cloudflare branch is reserved for evaluating a local/low-cost MCP adapter while preserving GAS and Spreadsheet as the existing system of record.
-- Do not assume the current Worker/D1 scaffold is an MCP server. Document the adapter boundary and authentication model before adding MCP tools.
-- Start with read-only tools; any write tool must have narrow inputs and explicit validation. Do not expose the anonymous LINE webhook as an MCP tool endpoint.
+- The target user is the owner using the Claude smartphone app with a remote MCP server. The owner reports that the current free-plan environment allows one custom MCP configuration, so the first release must fit behind one configured MCP endpoint.
+- Keep the MCP service separate from the LINE bot and use the existing Spreadsheet only through a dedicated GAS adapter. Do not reuse or wholesale merge the old Worker/D1 experiment.
+- Follow [ADR-0001](docs/decisions/ADR-0001-housework-mcp-boundary.md) for transport, OAuth, narrow housework tools, data boundaries, cost, and verification layers.
+- Local Worker tests and CI do not prove Claude app compatibility or spreadsheet behavior. Record app/device and live-service verification separately, and wait for owner-run checks when required.
+- Any write tool must require explicit intent and narrow, validated inputs. Do not expose the anonymous LINE webhook as an MCP tool endpoint.
