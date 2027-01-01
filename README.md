@@ -32,4 +32,4 @@ Enable the Apps Script API for the Google account used by clasp. The workflow up
 
 ## Cloudflare / MCP work
 
-Cloudflare Worker and D1 code is kept on the `feature/cloudflare-mcp` branch for future MCP work. The `main` branch is for the GAS application.
+The current `feature/cloudflare-mcp` Worker/D1 prototype is not the source for the MCP implementation and is not deployed. [ADR-0001](docs/decisions/ADR-0001-housework-mcp-boundary.md) proposes a clean Cloudflare Worker MCP, separate from the existing LINE bot, with housework report tools and a dedicated GAS adapter. The implementation branch will start from `main` after the ADR is reviewed; this PR does not delete or rewrite the existing prototype.
