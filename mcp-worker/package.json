@@ -1,0 +1,19 @@
+{
+  "name": "usako-housework-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "agents": "0.39.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}
