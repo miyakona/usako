@@ -13,6 +13,8 @@ function createServer() {
 
 const handleMcp = createMcpHandler(createServer, {
   route: "/mcp",
+  // The outer Worker handler applies an exact Origin allowlist from env.
+  allowedOriginHostnames: "*",
   legacy: "stateless",
   responseMode: "json",
 });
