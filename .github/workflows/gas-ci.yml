@@ -5,18 +5,6 @@ on:
     branches: [main]
   push:
     branches: [main]
-    paths:
-      - appsscript.json
-      - main.js
-      - classes/**
-      - tasks/**
-  workflow_dispatch:
-    inputs:
-      confirm_upload:
-        description: Confirm upload and update the existing GAS web app deployment
-        required: true
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -30,38 +18,3 @@ jobs:
         with:
           node-version: 26
       - run: npm run ci
-
-  upload:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_upload))
-    needs: validate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - run: npm run ci
-      - name: Install clasp
-        run: npm install --global @google/clasp@3.4.1
-      - name: Prepare authenticated clasp project
-        env:
-          CLASP_SCRIPT_ID: ${{ secrets.CLASP_SCRIPT_ID }}
-          CLASP_DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
-          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
-        run: |
-          test -n "$CLASP_SCRIPT_ID"
-          test -n "$CLASP_DEPLOYMENT_ID"
-          test -n "$CLASPRC_JSON"
-          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
-          chmod 600 "$HOME/.clasprc.json"
-          mkdir -p .gas-deploy
-          cp appsscript.json main.js .gas-deploy/
-          cp -R classes tasks .gas-deploy/
-          node -e 'require("node:fs").writeFileSync(".clasp.json", JSON.stringify({scriptId: process.env.CLASP_SCRIPT_ID, rootDir: ".gas-deploy"}))'
-      - name: Upload source to the existing Apps Script project
-        run: clasp push --force
-      - name: Update the existing web app deployment
-        env:
-          CLASP_DEPLOYMENT_ID: ${{ secrets.CLASP_DEPLOYMENT_ID }}
-          GITHUB_SHA: ${{ github.sha }}
-        run: clasp update-deployment "$CLASP_DEPLOYMENT_ID" --description "CI $GITHUB_SHA"
