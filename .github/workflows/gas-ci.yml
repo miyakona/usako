@@ -8,10 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       confirm_upload:
-        description: Type yes to upload this main-branch source to the existing GAS project
+        description: Confirm upload and update the existing GAS web app deployment
         required: true
-        type: choice
-        options: [no, yes]
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       - run: npm run ci
 
   upload:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_upload == 'yes'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_upload
     needs: validate
     runs-on: ubuntu-latest
     steps:
