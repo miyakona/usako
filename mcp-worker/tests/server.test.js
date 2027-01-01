@@ -153,6 +153,22 @@ describe("MCP Worker route", () => {
     expect((await response.json()).error.code).toBe(-32700);
   });
 
+  it("rejects protocol versions outside the supported compatibility window", async () => {
+    const response = await worker.fetch(
+      request(
+        "/mcp",
+        "POST",
+        { jsonrpc: "2.0", id: 5, method: "ping" },
+        { "MCP-Protocol-Version": "2099-01-01" },
+      ),
+      {},
+      executionContext,
+    );
+
+    expect(response.status).toBe(400);
+    expect(await response.text()).toBe("Unsupported MCP protocol version");
+  });
+
   it("does not log request bodies or authorization values", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
     const info = vi.spyOn(console, "info").mockImplementation(() => {});
