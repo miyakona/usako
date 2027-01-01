@@ -70,6 +70,6 @@
 
 ## 公式仕様
 
-- [MCP Authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization)
-- [MCP Streamable HTTP transport](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+- [MCP Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)
+- [MCP Streamable HTTP transport](https://modelcontextprotocol.org/specification/2026-07-28/basic/transports/streamable-http)
 - [Cloudflare Workers OAuth Provider](https://developers.cloudflare.com/agents/model-context-protocol/protocol/authorization/)
