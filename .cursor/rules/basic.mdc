@@ -10,6 +10,7 @@ alwaysApply: true
 - `main.js`, `classes/*`, `tasks/*`, `appsscript.json` がGASソースです。
 - `20270101/` は手元の保管コピーです。rootのコードには後から適用された修正があるため、保管コピーでrootを上書きしないでください。
 - Cloudflare Worker / D1 の作業は `feature/cloudflare-mcp` ブランチで行います。
+- GASソースのmainへの反映は既存Webhook deploymentを自動更新します。コード変更はPRでレビュー可能にし、GASへ直接clasp push/pullしないでください。
 - このプロジェクトは GitHub 上の public なリポジトリで管理されます。
 
 # 守ってほしいこと
