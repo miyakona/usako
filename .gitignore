@@ -6,3 +6,6 @@ node_modules/
 .clasprc.json
 .gas-deploy/
 /20270101/
+.wrangler/
+.dev.vars
+wrangler.dev.jsonc

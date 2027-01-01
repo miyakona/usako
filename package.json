@@ -1,9 +1,35 @@
 {
-  "name": "usako-gas",
-  "private": true,
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.2.0",
+    "@playwright/test": "^1.52.0",
+    "@types/express": "^5.0.1",
+    "@types/jest": "^29.5.12",
+    "@types/node": "^22.14.1",
+    "@types/sqlite3": "^3.1.11",
+    "jest": "^29.7.0",
+    "playwright": "^1.52.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3",
+    "wrangler": "^4.12.0"
+  },
   "scripts": {
+    "start": "ts-node src/index.ts",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply usako-messages --remote",
+    "e2e": "cucumber-js tests/e2e/features --require-module ts-node/register --require tests/e2e/step_definitions/**/*.ts --require tests/e2e/support/**/*.ts",
+    "test:unit": "jest tests/unit",
+    "test:all": "npm run test:unit && npm run e2e",
+    "test": "npm run test:all",
     "check:gas": "node scripts/check-gas.js",
-    "test": "node --test tests/gas/*.test.js",
-    "ci": "npm run check:gas && npm test"
+    "test:gas": "node --test tests/gas/*.test.js",
+    "ci": "npm run check:gas && npm run lint && npm run test:all && npm run test:gas",
+    "lint": "tsc --noEmit",
+    "lint:fix": "tsc --noEmit && echo 'Type checking complete'"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7"
   }
 }

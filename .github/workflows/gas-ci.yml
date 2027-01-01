@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: npm run ci
 
   upload:
@@ -35,6 +36,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: npm run ci
       - name: Install clasp
         run: npm install --global @google/clasp@3.4.1
