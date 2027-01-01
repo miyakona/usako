@@ -126,13 +126,12 @@ describe("MCP Worker route", () => {
         jsonrpc: "2.0",
         id: 2,
         method: "ping",
-      }),
+      }, { "MCP-Protocol-Version": "2025-11-25" }),
       {},
       executionContext,
     );
     expect(ping.status).toBe(200);
     expect((await readRpcResponse(ping)).result).toEqual({});
-
   });
 
   it("rejects malformed JSON as an MCP parse error", async () => {
@@ -167,6 +166,29 @@ describe("MCP Worker route", () => {
 
     expect(response.status).toBe(400);
     expect(await response.text()).toBe("Unsupported MCP protocol version");
+  });
+
+  it("bounds streamed request bodies without relying on Content-Length", async () => {
+    const response = await worker.fetch(
+      new Request("https://worker.test/mcp", {
+        method: "POST",
+        headers: {
+          accept: "application/json, text/event-stream",
+          "content-type": "application/json",
+        },
+        body: new ReadableStream({
+          start(controller) {
+            controller.enqueue(new Uint8Array(65 * 1024));
+            controller.close();
+          },
+        }),
+        duplex: "half",
+      }),
+      {},
+      executionContext,
+    );
+
+    expect(response.status).toBe(413);
   });
 
   it("does not log request bodies or authorization values", async () => {
